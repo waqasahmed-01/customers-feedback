@@ -10,65 +10,159 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="./css/app.css" />
   </head>
 
-  <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-      <div class="container">
-        <a class="navbar-brand fw-bold" href="#"> Customer Feedback System </a>
+  <body class="d-flex flex-column min-vh-100">
+    <!-- Header -->
+    <header class="app-navbar">
+      <div
+        class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-3"
+      >
+        <a
+          href="dashboard.html"
+          class="d-flex align-items-center gap-2 text-decoration-none"
+        >
+          <span class="brand-icon"><i class="bi bi-chat-square-text"></i></span>
+          <span class="brand-text d-none d-sm-inline"
+            >Customer Feedback System</span
+          >
+        </a>
 
-        <div class="d-flex">
-          <a href="dashboard.html" class="btn btn-light me-2"> Dashboard </a>
-
-          <a href="send-feedback.html" class="btn btn-primary me-2">
-            Send Feedback
+        <nav class="d-flex align-items-center gap-1 gap-sm-2">
+          <a href="dashboard.html" class="app-nav-link">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
           </a>
-
-          <button class="btn btn-danger" id="logoutBtn">Logout</button>
-        </div>
+          <a href="send-feedback.html" class="app-nav-link active">
+            <i class="bi bi-send me-1"></i>Send Feedback
+          </a>
+          <button class="btn btn-logout ms-1" id="logoutBtn">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </nav>
       </div>
-    </nav>
+    </header>
 
-    <div class="container mt-5">
-      <div class="row justify-content-center">
-        <div class="col-md-6">
-          <div class="card shadow">
-            <div class="card-body p-4">
-              <h3 class="mb-4">Send Feedback Invitation</h3>
+    <!-- Main -->
+    <main class="flex-grow-1 py-5">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-md-8 col-lg-6 col-xl-5">
+            <div class="mb-4">
+              <h1 class="page-title">Send feedback invitation</h1>
+              <p class="text-secondary mb-0">
+                The customer will receive a secure link by email. It expires
+                after submission or within 24 hours.
+              </p>
+            </div>
 
-              <div id="message"></div>
+            <div class="card auth-card border-0">
+              <div class="card-body p-4 p-md-5">
+                <div id="message"></div>
 
-              <form id="feedbackForm">
-                <div class="mb-3">
-                  <label class="form-label"> Customer Name </label>
+                <form id="feedbackForm">
+                  <div class="mb-3">
+                    <label class="form-label" for="name">Customer name</label>
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-person"></i
+                      ></span>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="name"
+                        placeholder="Enter customer name"
+                        autocomplete="off"
+                        required
+                      />
+                    </div>
+                  </div>
 
-                  <input type="text" class="form-control" id="name" required />
-                </div>
+                  <div class="mb-4">
+                    <label class="form-label" for="email">Customer email</label>
+                    <div class="input-group">
+                      <span class="input-group-text"
+                        ><i class="bi bi-envelope"></i
+                      ></span>
+                      <input
+                        type="email"
+                        class="form-control"
+                        id="email"
+                        placeholder="customer@example.com"
+                        autocomplete="off"
+                        required
+                      />
+                    </div>
+                  </div>
 
-                <div class="mb-4">
-                  <label class="form-label"> Customer Email </label>
-
-                  <input
-                    type="email"
-                    class="form-control"
-                    id="email"
-                    required
-                  />
-                </div>
-
-                <button class="btn btn-primary w-100" type="submit">
-                  Send Invitation
-                </button>
-              </form>
+                  <button class="btn btn-brand w-100" type="submit">
+                    <span
+                      class="spinner-border spinner-border-sm me-2 d-none"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="btn-label">Send invitation</span>
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/config.js"></script>
     <script src="js/send-feedback.js"></script>
+
+    <script>
+      (function () {
+        /* ---------- Send button loading state ---------- */
+        var form = document.getElementById("feedbackForm");
+        var message = document.getElementById("message");
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var spinner = submitBtn.querySelector(".spinner-border");
+        var label = submitBtn.querySelector(".btn-label");
+        var fallbackTimer = null;
+
+        function setLoading(isLoading) {
+          submitBtn.disabled = isLoading;
+          spinner.classList.toggle("d-none", !isLoading);
+          label.textContent = isLoading ? "Sending..." : "Send invitation";
+          clearTimeout(fallbackTimer);
+          if (isLoading) {
+            // Safety net in case no message is ever shown
+            fallbackTimer = setTimeout(function () {
+              setLoading(false);
+            }, 15000);
+          }
+        }
+
+        // Runs only after the browser's own validation passes
+        form.addEventListener("submit", function () {
+          setLoading(true);
+        });
+
+        // Stop loading when send-feedback.js shows a result in #message
+        new MutationObserver(function () {
+          if (message.textContent.trim() !== "") {
+            setLoading(false);
+          }
+        }).observe(message, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+
+        // Reset if the user comes back with the browser's back button
+        window.addEventListener("pageshow", function () {
+          setLoading(false);
+        });
+      })();
+    </script>
   </body>
 </html>
